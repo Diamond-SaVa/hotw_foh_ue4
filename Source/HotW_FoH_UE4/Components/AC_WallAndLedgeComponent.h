@@ -52,6 +52,8 @@ public:
 	
 	virtual void SetActionState(const EActionState NewState) override;
 	
+	virtual void SetMaskState(const EMaskState NewState) override;
+	
 	/* Empty Pure Virtual Interface Functions  */
 	
 	virtual void SetSpeedState(const ESpeedState NewState) override;

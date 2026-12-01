@@ -6,6 +6,7 @@
 #include "Components/CapsuleComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "HotW_FoH_UE4/Components/AC_ShootingComponent.h"
+#include "HotW_FoH_UE4/Components/AC_Stats.h"
 
 // Sets default values
 APC_D_Girl::APC_D_Girl()
@@ -87,12 +88,13 @@ void APC_D_Girl::JumpStart()
 
 void APC_D_Girl::Attack()
 {
-	if (ShootingComponent == nullptr)
+	if (IsValid(ShootingComponent) == false || StatsComponent == nullptr)
 	{
 		return;
 	}
-	
-	ShootingComponent->ShootNextAvailableProjectile();
+
+	const int32 Atk = StatsComponent->GetATK();
+	ShootingComponent->ShootAction(Atk);
 }
 
 void APC_D_Girl::LedgeGrabStart()

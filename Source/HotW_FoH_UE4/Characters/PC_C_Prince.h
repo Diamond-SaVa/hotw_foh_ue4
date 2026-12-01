@@ -158,4 +158,6 @@ public:
 	void DeactivateCharacter();
 	
 	void ResetWallLedgeComponentDetection();
+	
+	// FORCEINLINE UStaticMeshComponent* GetMaskStaticMesh() const { return MaskS}
 };

@@ -24,4 +24,6 @@ class HOTW_FOH_UE4_API IPCInterface
 public:
 	
 	virtual void CheckIfCouldSwitchOnLanded() = 0;
+	
+	virtual void RegisterCharacterToControllerArray(AActor* PlayableCharacter, const int32 CharacterID) = 0;
 };

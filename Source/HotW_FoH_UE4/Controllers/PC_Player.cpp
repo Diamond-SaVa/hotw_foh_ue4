@@ -8,56 +8,16 @@
 #include "InputActionValue.h"
 #include "HotW_FoH_UE4/Characters/BaseCharacter.h"
 #include "HotW_FoH_UE4/Interfaces/Movement.h"
+#include "HotW_FoH_UE4/Interfaces/PCharacter.h"
 
 void APC_Player::BeginPlay()
 {
 	Super::BeginPlay();
 	
-	if (UWorld* World = GetWorld())
-	{
-		UE_LOG(LogClass, Warning, TEXT("WORLD"));
-		
-		if (CharacterClassArray.Num() > 0)
-		{			
-			if (TSubclassOf<ABaseCharacter> CharacterClass = CharacterClassArray[0].LoadSynchronous())
-			{
-				UE_LOG(LogClass, Warning, TEXT("CHARACTER CLASS"));
-				
-				FActorSpawnParameters SpawnParams;
-				
-				SpawnParams.SpawnCollisionHandlingOverride =
-					ESpawnActorCollisionHandlingMethod::AdjustIfPossibleButDontSpawnIfColliding;
-			
-				SpawnParams.Owner = this;
-			
-				SpawnLocation = FVector(0.0f, 0.0f, 150.0f);
-				const FRotator SpawnRotation = FRotator::ZeroRotator;
-
-				if (AActor* SpawnCharacter = World->SpawnActor<AActor>(
-					CharacterClass,
-					SpawnLocation,
-					SpawnRotation,
-					SpawnParams))
-				{
-					PCharacterArray.Add(SpawnCharacter);
-				
-					UE_LOG(LogClass, Warning, TEXT("SPAWNED"));
-				}
-				else
-				{
-					UE_LOG(LogClass, Warning, TEXT("NO SPAWN"));
-				}
-			}
-			else
-			{
-				UE_LOG(LogClass, Warning, TEXT("NO CHAR CLASS"));
-			}
-		}
-		else
-		{
-			UE_LOG(LogClass, Warning, TEXT("NO WORLD"));
-		}
-	}
+	SpawnLocation = FVector(0.0f, 0.0f, 150.0f);
+	ControlRotation = FRotator::ZeroRotator;
+	
+	SpawnCharacterIfNotPresent();
 }
 
 void APC_Player::SetupInputComponent()
@@ -140,21 +100,15 @@ void APC_Player::ActionMovementLeftStop()
 
 void APC_Player::ActionMovementHold(const FInputActionValue& Value)
 {
-	if (PCharacterArray.Num() == 0 || (MovingLeft && MovingRight))
+	if (CurrentCharacterInterface.IsValid() == false || (MovingLeft && MovingRight))
 	{
 		return;
 	}
 	
-	if (AActor* ThisCharacter = PCharacterArray[CurrentCharacterIndex].Get())
-	{
-		if (IMovement* CharMove = Cast<IMovement>(ThisCharacter))
-		{
-			const float StickDirection = Value.Get<float>();
+	const float StickDirection = Value.Get<float>();
 				
-			// Call interface function move
-			CharMove->MoveInputInterface(StickDirection);
-		}
-	}
+	// Call interface function move
+	CurrentCharacterInterface->CharacterMove(StickDirection);
 }
 
 void APC_Player::ActionMovementRightStart()
@@ -165,6 +119,102 @@ void APC_Player::ActionMovementRightStart()
 void APC_Player::ActionMovementRightStop()
 {
 	MovingRight = false;
+}
+
+void APC_Player::ActionSwitchCharacters()
+{
+	++NextCharacterIndex;
+	
+	if (NextCharacterIndex >= 2)
+	{
+		NextCharacterIndex = 0;
+	}
+	
+	SwitchCharacter();
+}
+
+void APC_Player::SwitchCharacter()
+{
+	if (CurrentCharacterInterface.IsValid() == false || NextCharacterIndex == CurrentCharacterIndex)
+	{
+		return;
+	}
+	
+	if (PCharacterArray.Num() > CurrentCharacterIndex)
+	{
+		if (const AActor* CurrentCharacter = PCharacterArray[CurrentCharacterIndex].Get())
+		{
+			SpawnLocation = CurrentCharacter->GetActorLocation();
+			ControlRotation = CurrentCharacter->GetActorRotation();
+		}
+	}
+	
+	CurrentCharacterInterface->CharacterDeactivate();
+	
+	CurrentCharacterIndex = NextCharacterIndex;
+	
+	if (PCharacterArray.Num() > CurrentCharacterIndex)
+	{
+		if (AActor* CurrentCharacter = PCharacterArray[CurrentCharacterIndex].Get())
+		{
+			CurrentCharacterInterface = Cast<IPCharacter>(CurrentCharacter);
+		
+			if (CurrentCharacterInterface.IsValid() == true)
+			{
+				CurrentCharacterInterface->CharacterActivate();
+			}
+		}
+	}
+	else
+	{
+		SpawnCharacterIfNotPresent();
+	}
+}
+
+void APC_Player::SpawnCharacterIfNotPresent()
+{
+	if (UWorld* World = GetWorld())
+	{
+		UE_LOG(LogClass, Warning, TEXT("WORLD"));
+		
+		if (CharacterClassArray.Num() > 0)
+		{			
+			if (TSubclassOf<ABaseCharacter> CharacterClass = CharacterClassArray[CurrentCharacterIndex].LoadSynchronous())
+			{
+				UE_LOG(LogClass, Warning, TEXT("CHARACTER CLASS"));
+				
+				FActorSpawnParameters SpawnParams;
+				
+				SpawnParams.SpawnCollisionHandlingOverride =
+					ESpawnActorCollisionHandlingMethod::AdjustIfPossibleButDontSpawnIfColliding;
+			
+				SpawnParams.Owner = this;
+				
+				if (AActor* SpawnCharacter = World->SpawnActor<AActor>(
+					CharacterClass,
+					SpawnLocation,
+					ControlRotation,
+					SpawnParams))
+				{
+					PCharacterArray.Add(SpawnCharacter);
+				
+					UE_LOG(LogClass, Warning, TEXT("SPAWNED"));
+				}
+				else
+				{
+					UE_LOG(LogClass, Warning, TEXT("NO SPAWN"));
+				}
+			}
+			else
+			{
+				UE_LOG(LogClass, Warning, TEXT("NO CHAR CLASS"));
+			}
+		}
+		else
+		{
+			UE_LOG(LogClass, Warning, TEXT("NO WORLD"));
+		}
+	}
 }
 
 void APC_Player::CheckIfCouldSwitchOnLanded()

@@ -5,14 +5,38 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Character.h"
 #include "HotW_FoH_UE4/Interfaces/Damageable.h"
-#include "HotW_FoH_UE4/Interfaces/Movement.h"
+#include "HotW_FoH_UE4/Interfaces/PCharacter.h"
 #include "HotW_FoH_UE4/Interfaces/StateSetters.h"
 #include "BaseCharacter.generated.h"
 
 UCLASS()
-class HOTW_FOH_UE4_API ABaseCharacter : public ACharacter, public IStateSetters, public IMovement, public IDamageable
+class HOTW_FOH_UE4_API ABaseCharacter : public ACharacter, public IStateSetters, public IPCharacter, public IDamageable
 {
 	GENERATED_BODY()
+	
+protected:
+	UPROPERTY(EditAnywhere, Category="Movement")
+	float MovementWalkMinSpeed = 100.0f;
+	
+	UPROPERTY(EditAnywhere, Category="Movement")
+	float MovementWalkMaxSpeed = 400.0f;
+	
+	/* GIRL exclusive variable * /
+	UPROPERTY()
+	float MovementSwimMinSpeed;
+	/**/
+	
+	UPROPERTY(VisibleAnywhere, Category="State")
+	EActionState ActionState;
+	
+	UPROPERTY(VisibleAnywhere, Category="State")
+	EMovementState MovementState;
+	
+	UPROPERTY(VisibleAnywhere, Category="State")
+	ESpeedState SpeedState;
+	
+	UPROPERTY(VisibleAnywhere, Category="State")
+	EHitState HitState;
 
 public:
 	// Sets default values for this character's properties
@@ -91,29 +115,27 @@ public:
 	
 	virtual void SetBoolGoingUp(const bool IsGoingUp) override;
 	
-	/* Virtual Interface Functions from IMovement */
+	/* Virtual Interface Functions from IPCharacter */
 	
-	// Send from Interface where the character should move with physics.
-	// Can be used with Tick.
-	virtual void CharacterVelocityInterface(const FVector& NewVelocity) override;
+	virtual void CharacterMove(float Direction) override;
 	
-	// Send from Interface in which direction the character will be moved with physics in relation to
-	// their current rotation. Can be used with Tick
-	virtual void CharacterVelocityInterface(const EDirection AxisDirection, const float NewVelocity = 0.0f) override;
+	virtual void CharacterJumpStart() override;
 	
-	// Using the power of LaunchCharacter, the character is launched in the respective direction in correlation to
-	// the character's rotation. Not to be used in Tick.
-	virtual void DodgeInterface(const float DodgePower, const float DeltaSeconds, const EDirection DirectionEnum) override;
+	virtual void CharacterJumpEnd() override;
 	
-	// Used from Wall and Ledge Component.
-	// Calls to Character's behavior to change as if 
-	virtual void LedgeGrabStart() override;
+	virtual void CharacterActionStart() override;
 	
-	virtual void LedgeJumpInterface() override;
+	virtual void CharacterActionHold() override;
 	
-	virtual void MoveInputInterface(const float Direction) override;
+	virtual void CharacterActionEnd() override;
 	
-	virtual void WallSlideStart() override;
+	virtual void CharacterInteractionStart() override;
+	
+	virtual void CharacterInteractionEnd() override;
+	
+	virtual void CharacterActivate() override;
+	
+	virtual void CharacterDeactivate() override;
 	
 	/* Virtual Interface Functions from IDageable */
 	
@@ -122,24 +144,5 @@ public:
 	virtual void TakeDamage(const int32 Damage) override;
 	
 	virtual void KnockbackFromSource(const FVector& DamageSourceLocation, const float KnockbackPower) override;
-
-	UPROPERTY(EditAnywhere, Category="Movement")
-	float MovementWalkMinSpeed = 100.0f;
 	
-	UPROPERTY(EditAnywhere, Category="Movement")
-	float MovementWalkMaxSpeed = 400.0f;
-	
-	/* GIRL exclusive variable * /
-	UPROPERTY()
-	float MovementSwimMinSpeed;
-	/**/
-	
-	UPROPERTY(VisibleAnywhere, Category="State")
-	EActionState ActionState;
-	
-	UPROPERTY(VisibleAnywhere, Category="State")
-	EMovementState MovementState;
-	
-	UPROPERTY(VisibleAnywhere, Category="State")
-	ESpeedState SpeedState;
 };

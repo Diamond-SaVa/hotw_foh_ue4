@@ -8,6 +8,7 @@
 #include "HotW_FoH_UE4/Interfaces/PCInterface.h"
 #include "PC_Player.generated.h"
 
+class IPCharacter;
 struct FInputActionValue;
 class ABaseCharacter;
 class UInputAction;
@@ -25,6 +26,9 @@ class HOTW_FOH_UE4_API APC_Player : public APlayerController, public IPCInterfac
 	UPROPERTY(EditAnywhere, Category = "Character Load Data")
 	TArray<TWeakObjectPtr<AActor>> PCharacterArray;
 	
+	UPROPERTY(EditAnywhere, Category = "Character Load Data")
+	TWeakObjectPtr<IPCharacter> CurrentCharacterInterface;
+	
 	UPROPERTY(EditAnywhere, Category = "Character Input Assets")
 	UInputMappingContext* InputMappingContext;
 	
@@ -38,6 +42,9 @@ class HOTW_FOH_UE4_API APC_Player : public APlayerController, public IPCInterfac
 	
 	UPROPERTY(VisibleAnywhere, Category="Character Input Data")
 	uint8 CurrentCharacterIndex = 0;
+	
+	UPROPERTY(VisibleAnywhere, Category="Character Input Data")
+	uint8 NextCharacterIndex = 0;
 	
 	UPROPERTY(VisibleAnywhere, Category="Character Input Data")
 	bool MovingLeft = false;
@@ -73,6 +80,13 @@ protected:
 	/// Setup when movement stops from input Complete
 	UFUNCTION()
 	void ActionMovementRightStop();
+	
+	UFUNCTION()
+	void ActionSwitchCharacters();
+	
+	void SwitchCharacter();
+	
+	void SpawnCharacterIfNotPresent();
 	
 	/* IPCInterface Functions */
 	

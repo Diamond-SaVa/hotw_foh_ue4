@@ -107,11 +107,8 @@ protected:
 	// Class function to manage Speed State changes with anim instance as well as the speed the character is going.
 	virtual void SetSpeedState(const ESpeedState NewState) override;
 	
-<<<<<<< Updated upstream
-=======
 	virtual void SetMaskState(const EMaskState NewState) override;
 	
->>>>>>> Stashed changes
 	virtual void SetBoolGoingUp(const bool IsGoingUp) override;
 	
 	/* Public Actions that AI Trees are able to reach */
@@ -137,8 +134,8 @@ protected:
 	// Function for Line Tracing Detection
 	void LineTraceResponse(const FVector& Direction, const float Distance, FHitResult& Hit, 
 		const ECollisionChannel CollisionChannel, const FCollisionQueryParams& QueryParams, bool& bResult) const;
-	
-	void SetTerminalVelocity(const float NewTerminal);
+
+	virtual void SetTerminalVelocity(const float NewTerminal);
 	
 	void StopTerminalVelocity();
 	

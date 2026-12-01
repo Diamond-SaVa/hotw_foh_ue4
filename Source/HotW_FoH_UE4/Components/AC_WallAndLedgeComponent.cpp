@@ -83,6 +83,10 @@ void UAC_WallAndLedgeComponent::SetActionState(const EActionState NewState)
 	CompActionState = NewState;
 }
 
+void UAC_WallAndLedgeComponent::SetMaskState(const EMaskState NewState)
+{
+}
+
 void UAC_WallAndLedgeComponent::SetSpeedState(const ESpeedState NewState)
 {
 	/* KEEP EMPTY */

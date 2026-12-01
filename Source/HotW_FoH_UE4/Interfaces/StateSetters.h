@@ -34,4 +34,7 @@ public:
 	
 	UFUNCTION(BlueprintCallable, Category = "Anim Setters")
 	virtual void SetBoolGoingUp(const bool IsGoingUp) = 0;
+	
+	UFUNCTION(BlueprintCallable, Category = "Anim Setters")
+	virtual void SetMaskState(const EMaskState NewState) = 0;
 };

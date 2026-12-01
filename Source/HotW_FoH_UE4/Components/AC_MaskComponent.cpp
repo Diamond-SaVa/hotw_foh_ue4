@@ -26,6 +26,7 @@ void UAC_MaskComponent::SwitchMask(EMaskState NewMaskState)
 
 void UAC_MaskComponent::UpdateMaskOnCharacter()
 {
+	/** /
 	if (APC_C_Prince* OwnerPC = Cast<APC_C_Prince>(GetOwner()))
 	{
 		UStaticMeshComponent* MaskComponent = OwnerPC->GetMaskStaticMesh();
@@ -88,6 +89,7 @@ void UAC_MaskComponent::UpdateMaskOnCharacter()
 			break;	
 		}	
 	}
+	/**/
 }
 
 

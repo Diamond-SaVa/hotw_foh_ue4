@@ -221,34 +221,62 @@ void ABaseCharacter::SetBoolGoingUp(const bool IsGoingUp)
 {
 }
 
-void ABaseCharacter::CharacterVelocityInterface(const FVector& NewVelocity)
-{
-}
+/* IPCharacter */
 
-void ABaseCharacter::CharacterVelocityInterface(const EDirection AxisDirection, const float NewVelocity)
-{
-}
-
-void ABaseCharacter::DodgeInterface(const float DodgePower, const float DeltaSeconds, const EDirection DirectionEnum)
-{
-}
-
-void ABaseCharacter::LedgeGrabStart()
-{
-}
-
-void ABaseCharacter::LedgeJumpInterface()
-{
-}
-
-void ABaseCharacter::MoveInputInterface(const float Direction)
+void ABaseCharacter::CharacterMove(float Direction)
 {
 	MoveHold(Direction);
 }
 
-void ABaseCharacter::WallSlideStart()
+void ABaseCharacter::CharacterJumpStart()
 {
 }
+
+void ABaseCharacter::CharacterJumpEnd()
+{
+}
+
+void ABaseCharacter::CharacterActionStart()
+{
+}
+
+void ABaseCharacter::CharacterActionHold()
+{
+}
+
+void ABaseCharacter::CharacterActionEnd()
+{
+}
+
+void ABaseCharacter::CharacterInteractionStart()
+{
+}
+
+void ABaseCharacter::CharacterInteractionEnd()
+{
+}
+
+void ABaseCharacter::CharacterActivate()
+{
+	if (UCharacterMovementComponent* MoveComp = GetCharacterMovement())
+	{
+		MoveComp->SetMovementMode(MOVE_Walking);
+	}
+	
+	HitState = EHitState::EHit_Damage;
+	
+	if (USkeletalMeshComponent* SkeletalMeshComponent = GetMesh())
+	{
+		SkeletalMeshComponent->SetVisibility(true);
+		SkeletalMeshComponent->Activate(true);
+	}
+}
+
+void ABaseCharacter::CharacterDeactivate()
+{
+}
+
+/* IDamageable */
 
 void ABaseCharacter::SphereTraceDamage(const FVector& StartLocation, const FVector& EndLocation,
 	TArray<TEnumAsByte<EObjectTypeQuery>>& ObjectTypes, float Radius)
